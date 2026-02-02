@@ -44,6 +44,11 @@ services:
       Smtp__Password: ${SMTP_PASSWORD}
       Smtp__From: ${SMTP_USERNAME}
     networks: [backend]
+  frontend:
+    image: gandhiomkar/learnease-frontend:latest
+    ports:
+      - "80:80"
+    networks: [backend]
 
 networks:
   backend:
