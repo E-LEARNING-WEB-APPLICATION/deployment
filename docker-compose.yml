@@ -6,7 +6,10 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: learnease
+      MYSQL_USER: learnease_user
+      MYSQL_PASSWORD: learnease_pass
     volumes:
+      - ./sql:/docker-entrypoint-initdb.d
       - mysql-data:/var/lib/mysql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
@@ -32,6 +35,14 @@ services:
     expose:
       - "5000"
     env_file: .env
+    environment:
+      ASPNETCORE_HTTP_PORTS: 5000
+      # Mapping to Smtp:Host, Smtp:Port, etc.
+      Smtp__Host: ${SMTP_HOST}
+      Smtp__Port: ${SMTP_PORT}
+      Smtp__Username: ${SMTP_USERNAME}
+      Smtp__Password: ${SMTP_PASSWORD}
+      Smtp__From: ${SMTP_USERNAME}
     networks: [backend]
 
 networks:
