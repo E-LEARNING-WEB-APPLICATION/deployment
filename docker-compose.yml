@@ -1,0 +1,41 @@
+version: "3.9"
+
+services:
+  mysql:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: learnease
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 5
+    networks: [backend]
+
+  backend:
+    image: gandhiomkar/learnease-backend:${BACKEND_TAG}
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    depends_on:
+      mysql:
+        condition: service_healthy
+      email-service:
+        condition: service_started
+    networks: [backend]
+
+  email-service:
+    image: gandhiomkar/email-service:${EMAIL_SERVICE_TAG}
+    expose:
+      - "5000"
+    env_file: .env
+    networks: [backend]
+
+networks:
+  backend:
+
+volumes:
+  mysql-data:
